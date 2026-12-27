@@ -11172,5 +11172,38 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 </script>
+<style>
+@media (max-width:700px){
+ .topnav{padding:0 8px;gap:4px;min-width:0}.brand{width:auto!important;border:0}.brand-name,.proj-switcher,.topnav-divider,.topnav-icon[title="Help"]{display:none!important}
+ .topnav-search{width:auto!important;flex:1;min-width:0}.topnav-search input{width:100%;min-width:0}
+ .below{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)}
+ .sidebar{flex-direction:row!important;overflow-x:auto;width:auto!important;height:auto!important;min-width:0;padding:4px!important}
+ .sb-nav{display:flex!important;flex:none;padding:0!important}.sb-item{flex:none;white-space:nowrap}
+ .sidebar>:not(.sb-nav),.sb-nav>:not(.sb-item){display:none!important}
+ .proj-header,.proj-header>div{display:flex!important;flex-wrap:wrap}.proj-header{flex-direction:column;align-items:stretch!important}
+ .proj-title-row{flex-direction:column!important;align-items:flex-start!important}
+ .toolbar,.tabs,.proj-tabs{overflow-x:auto}.toolbar>*,.tab{flex-shrink:0}
+}
+</style>
+<script>
+// ===== Save changes in this browser =====
+document.addEventListener('DOMContentLoaded', () => {
+  const KEY = '360tasks-v1';
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s) {
+      GROUPS.forEach(g => { if (s.groups[g.name]) g.tasks = s.groups[g.name]; });
+      const base = new Map(COLUMNS.map(c => [c.id, c]));
+      COLUMNS = s.cols.map(c => c.custom ? c : base.has(c.id) && {...base.get(c.id), label: c.label}).filter(Boolean);
+      Object.assign(customValues, s.custom); TEAM_DATA = s.team; nextIdCounter = s.next;
+      renderAllTables();
+    }
+  } catch (e) { console.warn('Could not restore saved data', e); }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({
+    groups: Object.fromEntries(GROUPS.map(g => [g.name, g.tasks])), cols: COLUMNS,
+    custom: customValues, team: TEAM_DATA, next: nextIdCounter })); } catch (e) {} };
+  setInterval(save, 1000); addEventListener('pagehide', save);
+});
+</script>
 </body>
 </html>
